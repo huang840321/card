@@ -183,8 +183,7 @@ const info = `黃浩偉｜和泰保經團隊
 官方 LINE：https://lin.ee/tBQe7ag
 公司：和泰保險經紀人股份有限公司
 地址：330040 桃園市桃園區國聖五街8號10樓
-電話：03-341-4949　傳真：03-341-4909
-網址：www.ho-tai.com.tw
+電話：03-341-4949
 電子名片：${CARD_URL}`;
 const msg = document.getElementById('msg');
 const mk = (el, text) => { try { new QRCode(el, { text, width: 300, height: 300, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); } catch (e) { el.textContent = 'QR 載入失敗'; } };
