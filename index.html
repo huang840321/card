@@ -143,6 +143,7 @@ a{color:inherit}
 .share.on{display:block}
 .share .code{background:#fff;border-radius:14px;padding:12px;width:210px;margin:0 auto}
 .share .code img,.share .code canvas{width:100%!important;height:auto!important;display:block}
+.manual{width:100%;margin-top:8px;font:15px/1.5 "Noto Sans TC",sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:none}
 .motto{font:900 20px "Noto Serif TC",serif;color:var(--blue);letter-spacing:.25em;margin:18px 0 0}
 </style>
 <footer class="foot">
@@ -150,6 +151,7 @@ a{color:inherit}
   <button class="btn ghost" id="show" type="button">顯示名片 QR Code</button>
   <div class="share" id="share"><div class="code" id="qrCard"></div><div class="msg">請對方用手機相機掃描</div></div>
   <div class="msg" id="msg" role="status"></div>
+  <textarea id="manual" class="manual" rows="9" readonly hidden aria-label="聯絡資訊"></textarea>
   <p class="motto">珍惜信賴　不負所託</p>
 </footer>
 
@@ -171,9 +173,22 @@ Email：huang840321@gmail.com
 const msg = document.getElementById('msg');
 const mk = (el, text) => { try { new QRCode(el, { text, width: 300, height: 300, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); } catch (e) { el.textContent = 'QR 載入失敗'; } };
 if (window.QRCode) { for (const id of ['qrMe', 'qrOa']) { const el = document.getElementById(id); mk(el, el.dataset.url); } }
+const legacyCopy = () => {
+  const ta = document.createElement('textarea');
+  ta.value = info; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select(); ta.setSelectionRange(0, info.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); return ok;
+};
+const manual = document.getElementById('manual');
 document.getElementById('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(info); msg.textContent = '已複製，可直接貼到 LINE 或簡訊'; }
-  catch (e) { msg.textContent = '無法自動複製，請長按文字手動複製'; }
+  let ok = false;
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(info); ok = true; } } catch (e) {}
+  if (!ok) ok = legacyCopy();
+  if (ok) { msg.textContent = '已複製，可直接貼到 LINE 或簡訊'; manual.hidden = true; }
+  else { msg.textContent = '這個瀏覽器不能自動複製，請全選下方文字後複製'; manual.value = info; manual.hidden = false; manual.focus(); manual.select(); }
 });
 let made = false;
 document.getElementById('show').addEventListener('click', () => {
